@@ -1,5 +1,6 @@
 // Materializa SolarCuba Pro completo en el repositorio de GitHub Pages:
-//  - index.html ensamblado desde chunks brotli+base64 (verificado SHA-256)
+//  - index.html ensamblado desde chunks brotli+base64, con correcciones de
+//    transcripcion desde tools/patches.json (verificado SHA-256)
 //  - librerias vendor descargadas de sus CDN fijados (verificadas SHA-256)
 //  - fuentes Inter descargadas de Google Fonts (verificadas SHA-256)
 //  - iconos regenerados con Playwright+PIL (pipeline determinista verificado)
@@ -19,8 +20,18 @@ if (chunks.length !== 12) {
   process.exit(0);
 }
 
-// 1. index.html desde chunks brotli+base64
-const b64 = chunks.map(c => fs.readFileSync('tools/chunks/' + c, 'utf8').trim()).join('');
+// 1. index.html desde chunks brotli+base64 (aplicando parches si existen)
+const patches = fs.existsSync('tools/patches.json')
+  ? JSON.parse(fs.readFileSync('tools/patches.json', 'utf8'))
+  : {};
+let b64 = '';
+for (const c of chunks) {
+  let t = fs.readFileSync('tools/chunks/' + c, 'utf8').trim();
+  for (const e of (patches[c] || []).slice().sort((a, b) => b.pos - a.pos)) {
+    t = t.slice(0, e.pos) + (e.ins || '') + t.slice(e.pos + (e.del || 0));
+  }
+  b64 += t;
+}
 const html = zlib.brotliDecompressSync(Buffer.from(b64, 'base64'));
 fs.writeFileSync('index.html', html);
 console.log('index.html ensamblado:', html.length, 'bytes');
