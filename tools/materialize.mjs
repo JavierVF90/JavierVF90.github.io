@@ -1,5 +1,5 @@
 // Materializa SolarCuba Pro completo en el repositorio de GitHub Pages:
-//  - index.html ensamblado desde chunks gzip+base64 (verificado SHA-256)
+//  - index.html ensamblado desde chunks brotli+base64 (verificado SHA-256)
 //  - librerias vendor descargadas de sus CDN fijados (verificadas SHA-256)
 //  - fuentes Inter descargadas de Google Fonts (verificadas SHA-256)
 //  - iconos regenerados con Playwright+PIL (pipeline determinista verificado)
@@ -14,14 +14,14 @@ const sha256 = b => crypto.createHash('sha256').update(b).digest('hex');
 
 // 0. ¿Estan todos los chunks? (si no, salir en silencio: se reintenta con el push del marcador GO)
 const chunks = fs.existsSync('tools/chunks') ? fs.readdirSync('tools/chunks').sort() : [];
-if (chunks.length !== 3) {
-  console.log('chunks incompletos (' + chunks.length + '/3), esperando el push final');
+if (chunks.length !== 12) {
+  console.log('chunks incompletos (' + chunks.length + '/12), esperando el push final');
   process.exit(0);
 }
 
-// 1. index.html desde chunks gzip+base64
+// 1. index.html desde chunks brotli+base64
 const b64 = chunks.map(c => fs.readFileSync('tools/chunks/' + c, 'utf8').trim()).join('');
-const html = zlib.gunzipSync(Buffer.from(b64, 'base64'));
+const html = zlib.brotliDecompressSync(Buffer.from(b64, 'base64'));
 fs.writeFileSync('index.html', html);
 console.log('index.html ensamblado:', html.length, 'bytes');
 
