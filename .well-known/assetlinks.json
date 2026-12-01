@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "cu.solarcuba.pro",
+    "sha256_cert_fingerprints": ["C7:AB:7C:19:CC:A3:B7:85:11:69:34:7F:15:4F:C0:DC:00:29:90:CE:C1:79:C5:76:18:F4:40:C3:21:FD:94:3D"]
+  }
+}]
